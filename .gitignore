@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Pytest
+.pytest_cache/
+.cache/
+
+# 本地生成的测试报告（CI 中会上传为 Artifact，本地不提交）
+reports/
+
+# 环境变量 / 敏感信息
+.env
+.env.*
+
+# 编辑器
+.vscode/
+.idea/
+*.swp

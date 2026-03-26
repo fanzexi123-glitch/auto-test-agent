@@ -1,0 +1,49 @@
+name: API Auto Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+# 预留环境变量块：可在此覆盖 BASE_URL 或注入 Secrets
+env:
+  BASE_URL: "http://localhost:3001"   # 远程靶场时替换为实际地址
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 1. 拉取代码 ────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. 设置 Python ─────────────────────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      # ── 3. 安装依赖 ────────────────────────────────────────────────────────
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── 4. 创建报告目录（pytest 写入前需存在）──────────────────────────────
+      - name: Create reports directory
+        run: mkdir -p reports
+
+      # ── 5. 运行测试并生成 HTML 报告 ────────────────────────────────────────
+      - name: Run pytest
+        run: pytest tests/ -v --tb=short --html=reports/report.html --self-contained-html
+        continue-on-error: true   # 测试失败时仍上传报告，方便排查
+
+      # ── 6. 上传报告为 Artifact ─────────────────────────────────────────────
+      - name: Upload test report
+        uses: actions/upload-artifact@v4
+        if: always()              # 无论成功/失败都上传
+        with:
+          name: test-report
+          path: reports/
+          retention-days: 7
